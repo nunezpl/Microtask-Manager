@@ -1,0 +1,48 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: inlaze
+      POSTGRES_PASSWORD: inlaze
+      POSTGRES_DB: microtask
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  mongo:
+    image: mongo:7
+    ports: ["27017:27017"]
+    volumes: [mongodata:/data/db]
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports: ["5672:5672", "15672:15672"]
+
+  auth-service:
+    build: ./auth-service
+    env_file: ./auth-service/.env
+    depends_on: [postgres]
+    ports: ["3001:3001"]
+
+  users-service:
+    build: ./users-service
+    env_file: ./users-service/.env
+    depends_on: [postgres]
+    ports: ["3002:3002"]
+
+  tasks-cmd-service:
+    build: ./tasks-cmd-service
+    env_file: ./tasks-cmd-service/.env
+    depends_on: [mongo, rabbitmq]
+    ports: ["3003:3003"]
+
+  tasks-qry-service:
+    build: ./tasks-qry-service
+    env_file: ./tasks-qry-service/.env
+    depends_on: [mongo, rabbitmq]
+    ports: ["3004:3004"]
+
+volumes: { 
+  pgdata: {},
+  mongodata: {}
+}
